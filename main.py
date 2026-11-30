@@ -32,7 +32,13 @@ def alibi_text() -> str:
 def main() -> None:
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_dir.joinpath("entry.txt").write_text(alibi_text(), encoding="utf-8")
+    target = out_dir.joinpath("entry.txt")
+    target.write_text(alibi_text(), encoding="utf-8")
+    # Round-trip check: what landed on disk must be byte-identical to the
+    # text the gate approved, so a partial write or encoding slip can never
+    # ship a different line to the judge.
+    written = target.read_bytes()
+    assert written == alibi_text().encode("utf-8"), "entry.txt differs from the approved text"
 
 
 if __name__ == "__main__":
